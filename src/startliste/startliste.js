@@ -40,12 +40,13 @@
   var SLOT_SECONDS = 30;
   var RESERVE_SLOTS_BETWEEN_CATEGORIES = 2;
 
-  // Anmeldeschluss gemäss Hauptseite ("Online anmelden bis jeweils Mittwoch 18.00 Uhr
-  // vor dem Rennen"). Alle Rennen finden donnerstags statt, der Anmeldeschluss liegt also
-  // immer 1 Tag vor dem Renndatum um 18:00 Uhr. Ab diesem Zeitpunkt wird die Startliste für
-  // das jeweilige Rennen eingefroren (siehe freezeCutoffFor).
-  var REGISTRATION_DEADLINE_DAYS_BEFORE_RACE = 1;
-  var REGISTRATION_DEADLINE_HOUR = 18;
+  // Einfrier-Zeitpunkt der Startliste: Mittwoch 19:00 Uhr vor dem Rennen (alle Rennen finden
+  // donnerstags statt). Bewusst 1h nach dem offiziellen Anmeldeschluss (Hauptseite: "Online
+  // anmelden bis jeweils Mittwoch 18.00 Uhr vor dem Rennen"), als Puffer für die Verarbeitung
+  // letzter Anmeldungen. Ab diesem Zeitpunkt wird die Startliste für das jeweilige Rennen
+  // eingefroren (siehe freezeCutoffFor).
+  var STARTLIST_FREEZE_DAYS_BEFORE_RACE = 1;
+  var STARTLIST_FREEZE_HOUR = 19;
 
   function raceConfigFor(header) {
     for (var i = 0; i < RACE_DATE_WAVE_TIMES.length; i++) {
@@ -61,15 +62,15 @@
     return DEFAULT_WAVE_TIMES;
   }
 
-  // Liefert den Anmeldeschluss-Zeitpunkt (als Date) für ein Rennen, oder null, falls das
+  // Liefert den Einfrier-Zeitpunkt (als Date) für ein Rennen, oder null, falls das
   // Renndatum nicht konfiguriert ist (dann bleibt die Startliste unbegrenzt dynamisch).
   function freezeCutoffFor(header) {
     var config = raceConfigFor(header);
     if (!config || !config.date) return null;
     var parts = config.date.split("-").map(Number);
     var cutoff = new Date(parts[0], parts[1] - 1, parts[2]);
-    cutoff.setDate(cutoff.getDate() - REGISTRATION_DEADLINE_DAYS_BEFORE_RACE);
-    cutoff.setHours(REGISTRATION_DEADLINE_HOUR, 0, 0, 0);
+    cutoff.setDate(cutoff.getDate() - STARTLIST_FREEZE_DAYS_BEFORE_RACE);
+    cutoff.setHours(STARTLIST_FREEZE_HOUR, 0, 0, 0);
     return cutoff;
   }
 
@@ -308,8 +309,8 @@
       .filter(function (r) { return r.entrants.length > 0; });
 
     html += '<div class="nlc-sl-wrap"><h3>Provisorische Startlisten</h3>';
-    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung l\u00e4uft (bis jeweils ' +
-      'Mittwoch 18.00 Uhr vor dem Rennen). Startnummern und Startzeiten k\u00f6nnen sich bis zum Anmeldeschluss noch \u00e4ndern, ' +
+    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung l\u00e4uft. ' +
+      'Startnummern und Startzeiten k\u00f6nnen sich bis jeweils Mittwoch 19.00 Uhr vor dem Rennen noch \u00e4ndern, ' +
       'danach wird die Liste f\u00fcr dieses Rennen nicht mehr aktualisiert. ' +
       'Die definitive Startnummer erh\u00e4ltst du an der Startnummernausgabe vor Ort.</p>';
 
@@ -325,7 +326,7 @@
       var waveTimes = waveTimesFor(r.header);
       var cutoff = freezeCutoffFor(r.header);
       var frozen = !!cutoff && Date.now() >= cutoff.getTime();
-      // Nach Anmeldeschluss werden Anmeldungen mit späterem Zeitstempel (sollten
+      // Nach dem Einfrier-Zeitpunkt werden Anmeldungen mit späterem Zeitstempel (sollten
       // regulär ohnehin keine mehr vorkommen) ignoriert, damit die Liste eingefroren bleibt.
       var entrants = frozen
         ? r.entrants.filter(function (e) { return e.erhaltenAm <= cutoff.getTime(); })
@@ -336,7 +337,7 @@
       html += '<h4 class="nlc-sl-race">' + escapeHtml(r.header) + "</h4>";
       html += '<p class="nlc-sl-count">\uD83D\uDC65 ' + entrants.length + " Teilnehmer angemeldet</p>";
       if (frozen) {
-        html += '<p class="nlc-sl-frozen">\uD83D\uDD12 Anmeldeschluss erreicht \u2013 diese Startliste wird nicht mehr aktualisiert.</p>';
+        html += '<p class="nlc-sl-frozen">\uD83D\uDD12 Startliste eingefroren \u2013 wird nicht mehr aktualisiert.</p>';
       }
       html += isMassenstart ? renderMassenstart(buckets, waveTimes) : renderEinzelstart(buckets, waveTimes);
       html += "</div>";

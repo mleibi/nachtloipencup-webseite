@@ -52,13 +52,14 @@ Kategorien starten in dieser festen Reihenfolge, gruppiert in drei "Wellen" (gem
 - Bewusst **kein** fixes Nummern-Kontingent pro Kategorie (z. B. "Kategorie X bekommt immer Bibs 50-65") — das wäre für eine Vereins-Breitensport-Veranstaltung unnötig komplex (KISS). Die Liste ist explizit **provisorisch**; die definitive Startnummer wird vor Ort an der Startnummernausgabe abgeholt. Kleine Verschiebungen bei späten Anmeldungen (eine frühere Kategorie wächst) sind akzeptiert.
 - Die 2 reservierten Leerplätze gelten nach **jeder** Kategorie, auch der letzten einer Welle (nicht nur zwischen Kategorien derselben Welle).
 
-## Anmeldeschluss & Einfrieren der Startliste
+## Einfrieren der Startliste
 
-- Anmeldeschluss ist gemäss Hauptseite ("📝 Anmeldung") jeweils **Mittwoch 18.00 Uhr vor dem Rennen** (alle Rennen finden donnerstags statt, das ist also der Vorabend des Rennens).
-- Ab diesem Zeitpunkt wird die Startliste für das jeweilige Renndatum **eingefroren**: Anmeldungen mit einem "Erhalten am"-Zeitstempel nach dem Anmeldeschluss werden bei der Berechnung ignoriert (regulär sollte ClubDesk ab Anmeldeschluss ohnehin keine neuen Online-Anmeldungen mehr entgegennehmen; der Filter ist primär eine Absicherung).
-- Die Seite ruft die CSV weiterhin bei jedem Aufruf live ab, filtert aber nach Anmeldeschluss konsequent auf den Stand von damals, sodass sich Startnummern/-zeiten danach nicht mehr ändern.
-- Jedes Renndatum hat seinen **eigenen** Anmeldeschluss (abhängig vom jeweiligen Renndatum) – ein bereits eingefrorenes Rennen beeinflusst andere, noch offene Renndaten nicht.
-- Ein eingefrorenes Rennen zeigt zusätzlich einen Hinweis ("🔒 Anmeldeschluss erreicht – diese Startliste wird nicht mehr aktualisiert.") an.
+- Die Startliste wird pro Renndatum jeweils **Mittwoch 19.00 Uhr vor dem Rennen** eingefroren (alle Rennen finden donnerstags statt, das ist also der Vorabend des Rennens).
+- Dieser Zeitpunkt liegt bewusst 1h nach dem offiziellen Anmeldeschluss auf der Hauptseite ("📝 Anmeldung": "Online anmelden bis jeweils Mittwoch 18.00 Uhr vor dem Rennen") – als Puffer, um allfällige letzte Anmeldungen noch verarbeiten zu können, bevor die Liste fixiert wird.
+- Ab diesem Zeitpunkt wird die Startliste für das jeweilige Renndatum **eingefroren**: Anmeldungen mit einem "Erhalten am"-Zeitstempel danach werden bei der Berechnung ignoriert (regulär sollte ClubDesk ab Anmeldeschluss ohnehin keine neuen Online-Anmeldungen mehr entgegennehmen; der Filter ist primär eine Absicherung).
+- Die Seite ruft die CSV weiterhin bei jedem Aufruf live ab, filtert aber nach dem Einfrier-Zeitpunkt konsequent auf den Stand von damals, sodass sich Startnummern/-zeiten danach nicht mehr ändern.
+- Jedes Renndatum hat seinen **eigenen** Einfrier-Zeitpunkt (abhängig vom jeweiligen Renndatum) – ein bereits eingefrorenes Rennen beeinflusst andere, noch offene Renndaten nicht.
+- Ein eingefrorenes Rennen zeigt zusätzlich einen Hinweis ("🔒 Startliste eingefroren – wird nicht mehr aktualisiert.") an.
 
 ## Anzeige
 
