@@ -45,6 +45,17 @@ Die Seite zeigt für jedes Renndatum (Dropdown: ein Rennen oder "Alle Rennen") d
 
 Die CSV-URL enthält ein von ClubDesk generiertes Signatur-Token. Falls ClubDesk das Dokument ersetzt/neu hochlädt, ändert sich dieses Token und muss in `startliste.js` (Variable `CSV_URL`) aktualisiert werden.
 
+### Startliste als Excel exportieren
+
+`src/startliste/export_startliste_xlsx.py` lädt dieselbe Live-CSV wie `startliste.js` und exportiert die Startliste eines einzelnen Rennens als `.xlsx` (gleiche Gruppierung/Sortierung/Reserveplätze wie auf der Webseite). Einmalig `pip3 install openpyxl`, danach z. B.:
+
+```
+python3 src/startliste/export_startliste_xlsx.py --list
+python3 src/startliste/export_startliste_xlsx.py --race 2
+```
+
+`--race` akzeptiert den Index aus `--list` oder einen Substring des Renntitels. Details und weitere Optionen (`--csv-file`, `--out`, …) siehe Docstring am Dateianfang.
+
 ## Lokale Test-Seite (kein produktiver Code)
 
 `test/local-startliste.html` + `test/sample-anmeldeliste.csv` erlauben es, die Startlisten-Logik lokal mit echten (historischen) Beispieldaten zu überprüfen, ohne ClubDesk oder die Live-CSV anzufassen. Diese Dateien werden nirgends in Clubdesk eingefügt und sind nicht Teil der Loader-Kette.
