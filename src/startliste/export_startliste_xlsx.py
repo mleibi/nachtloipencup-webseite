@@ -13,11 +13,12 @@ Verwendung:
         Listet alle Renndaten aus der CSV mit Index auf, ohne zu exportieren.
 
     python3 export_startliste_xlsx.py --race 1
-        Exportiert das erste Rennen (Index wie bei --list) als .xlsx
-        (Dateiname wird automatisch aus dem Renn-Titel abgeleitet).
+        Exportiert das erste Rennen (Index wie bei --list) als .xlsx nach exports/
+        im Repo-Root (Dateiname wird automatisch aus dem Renn-Titel abgeleitet).
 
     python3 export_startliste_xlsx.py --race "21. Januar" --out startliste_klosters.xlsx
-        --race akzeptiert alternativ einen Substring des Spaltentitels.
+        --race akzeptiert alternativ einen Substring des Spaltentitels. --out überschreibt
+        den Standard-Zielordner (exports/) und/oder -Dateinamen.
 
     python3 export_startliste_xlsx.py --race 2 --csv-file ../../test/sample-anmeldeliste.csv
         Exportiert aus einer lokalen CSV-Datei statt der Live-ClubDesk-URL (z.B. zum Testen).
@@ -33,9 +34,13 @@ import re
 import sys
 import urllib.request
 from datetime import datetime
+from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+EXPORTS_DIR = REPO_ROOT / "exports"
 
 CSV_URL = "https://www.scdavos.ch/clubdesk/fileservlet?type=file&id=1000725&s=djEtUMoXkZ5uJrzAp4eg4XLLUlNaIs5Ot-PC2f5jzi7lhI0="
 
@@ -244,7 +249,7 @@ def main():
     parser.add_argument("--csv-file", help="Lokale CSV-Datei statt Live-URL verwenden (z.B. zum Testen).")
     parser.add_argument("--encoding", help="CSV-Zeichenkodierung erzwingen (Default: windows-1252 fuer "
                                             "--csv-url, utf-8 fuer --csv-file).")
-    parser.add_argument("--out", help="Ziel-Dateipfad (.xlsx). Default: automatisch aus dem Renn-Titel abgeleitet.")
+    parser.add_argument("--out", help="Ziel-Dateipfad (.xlsx). Default: exports/Startliste_<Renntitel>.xlsx im Repo-Root.")
     args = parser.parse_args()
 
     if not args.list and not args.race:
@@ -268,7 +273,11 @@ def main():
     buckets = group_by_category(entrants)
     table_rows = build_table_rows(buckets, wave_times, is_massenstart)
 
-    out_path = args.out or f"Startliste_{sanitize_filename(race_header)}.xlsx"
+    if args.out:
+        out_path = Path(args.out)
+    else:
+        EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        out_path = EXPORTS_DIR / f"Startliste_{sanitize_filename(race_header)}.xlsx"
     write_xlsx(out_path, race_header, table_rows)
 
     print(f"Geschrieben: {out_path}")

@@ -12,6 +12,8 @@ src/
   header/       header.html (Quelle) + header-loader.html (in Clubdesk einfügen)
   mainpage/     mainpage-content.html (Quelle) + mainpage-content-loader.html (in Clubdesk einfügen)
   startliste/   startliste.js (Quelle, lädt Anmeldeliste live aus ClubDesk) + startliste-loader.html (in Clubdesk einfügen)
+                + export_startliste_xlsx.py (lokaler Excel-Export, siehe unten)
+exports/          Per Hand generierte Excel-Startlisten-Snapshots (siehe "Startliste als Excel exportieren")
 Bilder/           Strecken-Bilder und Vereinslogo (PNG/TIFF/EPS)
 Helvetialogo/      Sponsor-Logo "Helvetia" in verschiedenen Formaten (EPS, PNG, SVG)
 ```
@@ -56,7 +58,7 @@ python3 src/startliste/export_startliste_xlsx.py --list
 python3 src/startliste/export_startliste_xlsx.py --race 2
 ```
 
-`--race` akzeptiert den Index aus `--list` oder einen Substring des Renntitels. Details und weitere Optionen (`--csv-file`, `--out`, …) siehe Docstring am Dateianfang.
+`--race` akzeptiert den Index aus `--list` oder einen Substring des Renntitels. Ohne `--out` wird die Datei automatisch nach `exports/Startliste_<Renntitel>.xlsx` geschrieben und dort versioniert (z. B. als Snapshot kurz vor/nach Anmeldeschluss) – für einen abweichenden Pfad `--out` angeben. Details und weitere Optionen (`--csv-file`, …) siehe Docstring am Dateianfang.
 
 ## Lokale Test-Seite (kein produktiver Code)
 
