@@ -43,6 +43,8 @@ Die Seite zeigt für jedes Renndatum (Dropdown: ein Rennen oder "Alle Rennen") d
 
 `src/startliste/startliste.js` lädt bei jedem Seitenaufruf live die öffentliche CSV-Exportdatei der ClubDesk-Anmeldetabelle ("Nachtloipencup Anmeldeliste 2026/27", via `fileservlet`-Link) und rendert daraus die Startliste. E-Mail-Adresse wird aus Datenschutzgründen nie angezeigt; "Erhalten am" wird nur intern zur Sortierung verwendet.
 
+Jede Renn-Sektion zeigt oben die Anzahl angemeldeter Teilnehmer an. Ab dem Anmeldeschluss (Mittwoch 18.00 Uhr vor dem jeweiligen Rennen, siehe "📝 Anmeldung" weiter oben) wird die Startliste für dieses Renndatum eingefroren: spätere Anmeldungen werden nicht mehr berücksichtigt, Startnummern/-zeiten ändern sich also nicht mehr. Details siehe [STARTLISTE-REGELN.md](src/startliste/STARTLISTE-REGELN.md).
+
 Die CSV-URL enthält ein von ClubDesk generiertes Signatur-Token. Falls ClubDesk das Dokument ersetzt/neu hochlädt, ändert sich dieses Token und muss in `startliste.js` (Variable `CSV_URL`) aktualisiert werden.
 
 ### Startliste als Excel exportieren

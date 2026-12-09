@@ -225,6 +225,7 @@
       var buckets = groupByCategory(r.entrants);
       html += '<div class="nlc-sl-race-section" data-race-index="' + i + '">';
       html += '<h4 class="nlc-sl-race">' + escapeHtml(r.header) + "</h4>";
+      html += '<p class="nlc-sl-count">\uD83D\uDC65 ' + r.entrants.length + " Teilnehmer angemeldet</p>";
       html += isMassenstart ? renderMassenstart(buckets, waveTimes) : renderEinzelstart(buckets, waveTimes);
       html += "</div>";
     });
@@ -249,6 +250,7 @@
     "body{font-family:sans-serif;max-width:900px;margin:0 auto;padding:1rem;}" +
     ".nlc-sl-wrap{margin-bottom:2rem;}" +
     ".nlc-sl-disclaimer{background:#fdf6e3;border:1px solid #e3d7b0;border-radius:8px;padding:.7rem 1rem;font-size:.9rem;color:#5b4b1f;}" +
+    ".nlc-sl-count{font-weight:600;}" +
     ".nlc-sl-race-label{font-weight:600;}" +
     ".nlc-sl-race-select{margin:.5rem 0 1rem;padding:.4rem .6rem;border-radius:6px;border:1px solid #cdb97a;font-size:.95rem;}" +
     ".nlc-sl-race{margin:2rem 0 .5rem;padding-bottom:.3rem;border-bottom:3px solid #cdb97a;}" +

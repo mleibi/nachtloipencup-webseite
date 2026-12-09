@@ -27,25 +27,50 @@
   ];
 
   // Wellen-Startzeiten je Renndatum (siehe Kategorien-Tabelle auf der Hauptseite).
-  // "match" wird gegen den Anfang des CSV-Spaltentitels geprüft.
+  // "match" wird gegen den Anfang des CSV-Spaltentitels geprüft. "date" (ISO) wird
+  // verwendet, um den Anmeldeschluss/Einfrier-Zeitpunkt zu berechnen (siehe freezeCutoffFor).
   var RACE_DATE_WAVE_TIMES = [
-    { match: "10. Dezember 2026", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
-    { match: "21. Januar 2027", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
-    { match: "18. Februar 2027", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
-    { match: "25. März 2027", waveTimes: ["18:00:00", "18:15:00", "18:35:00"] }
+    { match: "10. Dezember 2026", date: "2026-12-10", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
+    { match: "21. Januar 2027", date: "2027-01-21", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
+    { match: "18. Februar 2027", date: "2027-02-18", waveTimes: ["18:30:00", "18:45:00", "19:05:00"] },
+    { match: "25. März 2027", date: "2027-03-25", waveTimes: ["18:00:00", "18:15:00", "18:35:00"] }
   ];
   var DEFAULT_WAVE_TIMES = ["18:30:00", "18:45:00", "19:05:00"];
 
   var SLOT_SECONDS = 30;
   var RESERVE_SLOTS_BETWEEN_CATEGORIES = 2;
 
+  // Anmeldeschluss gemäss Hauptseite ("Online anmelden bis jeweils Mittwoch 18.00 Uhr
+  // vor dem Rennen"). Alle Rennen finden donnerstags statt, der Anmeldeschluss liegt also
+  // immer 1 Tag vor dem Renndatum um 18:00 Uhr. Ab diesem Zeitpunkt wird die Startliste für
+  // das jeweilige Rennen eingefroren (siehe freezeCutoffFor).
+  var REGISTRATION_DEADLINE_DAYS_BEFORE_RACE = 1;
+  var REGISTRATION_DEADLINE_HOUR = 18;
+
+  function raceConfigFor(header) {
+    for (var i = 0; i < RACE_DATE_WAVE_TIMES.length; i++) {
+      if (header.indexOf(RACE_DATE_WAVE_TIMES[i].match) === 0) return RACE_DATE_WAVE_TIMES[i];
+    }
+    return null;
+  }
 
   function waveTimesFor(header) {
-    for (var i = 0; i < RACE_DATE_WAVE_TIMES.length; i++) {
-      if (header.indexOf(RACE_DATE_WAVE_TIMES[i].match) === 0) return RACE_DATE_WAVE_TIMES[i].waveTimes;
-    }
+    var config = raceConfigFor(header);
+    if (config) return config.waveTimes;
     console.warn("Nachtloipencup Startliste: keine Wellen-Startzeiten konfiguriert für", header, "- verwende Standardzeiten.");
     return DEFAULT_WAVE_TIMES;
+  }
+
+  // Liefert den Anmeldeschluss-Zeitpunkt (als Date) für ein Rennen, oder null, falls das
+  // Renndatum nicht konfiguriert ist (dann bleibt die Startliste unbegrenzt dynamisch).
+  function freezeCutoffFor(header) {
+    var config = raceConfigFor(header);
+    if (!config || !config.date) return null;
+    var parts = config.date.split("-").map(Number);
+    var cutoff = new Date(parts[0], parts[1] - 1, parts[2]);
+    cutoff.setDate(cutoff.getDate() - REGISTRATION_DEADLINE_DAYS_BEFORE_RACE);
+    cutoff.setHours(REGISTRATION_DEADLINE_HOUR, 0, 0, 0);
+    return cutoff;
   }
 
   function categoryInfo(name) {
@@ -283,8 +308,9 @@
       .filter(function (r) { return r.entrants.length > 0; });
 
     html += '<div class="nlc-sl-wrap"><h3>Provisorische Startlisten</h3>';
-    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung l\u00e4uft. ' +
-      'Startnummern und Startzeiten k\u00f6nnen sich bis zum Anmeldeschluss noch \u00e4ndern. ' +
+    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung l\u00e4uft (bis jeweils ' +
+      'Mittwoch 18.00 Uhr vor dem Rennen). Startnummern und Startzeiten k\u00f6nnen sich bis zum Anmeldeschluss noch \u00e4ndern, ' +
+      'danach wird die Liste f\u00fcr dieses Rennen nicht mehr aktualisiert. ' +
       'Die definitive Startnummer erh\u00e4ltst du an der Startnummernausgabe vor Ort.</p>';
 
     html += '<label class="nlc-sl-race-label" for="nlc-sl-race-select">Rennen ausw\u00e4hlen: </label>';
@@ -297,10 +323,21 @@
     races.forEach(function (r, i) {
       var isMassenstart = r.header.toLowerCase().indexOf("massenstart") !== -1;
       var waveTimes = waveTimesFor(r.header);
-      var buckets = groupByCategory(r.entrants);
+      var cutoff = freezeCutoffFor(r.header);
+      var frozen = !!cutoff && Date.now() >= cutoff.getTime();
+      // Nach Anmeldeschluss werden Anmeldungen mit späterem Zeitstempel (sollten
+      // regulär ohnehin keine mehr vorkommen) ignoriert, damit die Liste eingefroren bleibt.
+      var entrants = frozen
+        ? r.entrants.filter(function (e) { return e.erhaltenAm <= cutoff.getTime(); })
+        : r.entrants;
+      var buckets = groupByCategory(entrants);
 
       html += '<div class="nlc-sl-race-section" data-race-index="' + i + '">';
       html += '<h4 class="nlc-sl-race">' + escapeHtml(r.header) + "</h4>";
+      html += '<p class="nlc-sl-count">\uD83D\uDC65 ' + entrants.length + " Teilnehmer angemeldet</p>";
+      if (frozen) {
+        html += '<p class="nlc-sl-frozen">\uD83D\uDD12 Anmeldeschluss erreicht \u2013 diese Startliste wird nicht mehr aktualisiert.</p>';
+      }
       html += isMassenstart ? renderMassenstart(buckets, waveTimes) : renderEinzelstart(buckets, waveTimes);
       html += "</div>";
     });
@@ -329,6 +366,8 @@
       ".nlc-sl-wrap h3{color:#16213e;}" +
       ".nlc-sl-race{margin:2rem 0 .5rem;padding-bottom:.3rem;border-bottom:3px solid #cdb97a;color:#16213e;}" +
       ".nlc-sl-disclaimer{background:#fdf6e3;border:1px solid #e3d7b0;border-radius:8px;padding:.7rem 1rem;font-size:.9rem;color:#5b4b1f;}" +
+      ".nlc-sl-count{font-weight:600;color:#16213e;margin:.2rem 0 .4rem;}" +
+      ".nlc-sl-frozen{background:#eef1f7;border:1px solid #c7cedd;border-radius:8px;padding:.5rem .8rem;font-size:.88rem;color:#16213e;margin:.2rem 0 .6rem;}" +
       ".nlc-sl-race-label{font-weight:600;color:#16213e;}" +
       ".nlc-sl-race-select{margin:.5rem 0 1rem;padding:.4rem .6rem;border-radius:6px;border:1px solid #cdb97a;font-size:.95rem;}" +
       ".nlc-sl-wave{margin:1.2rem 0 .3rem;color:#16213e;}" +
