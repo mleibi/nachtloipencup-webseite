@@ -56,10 +56,9 @@ CATEGORY_ORDER = [
     ("U16 Knaben (2011/12)", 1),
     ("Juniorinnen Frauen (2007/08/09/10)", 1),
     ("Frauen (ab Jg. 2006)", 1),
-    ("Frauen (ab Jg. 2006)", 1),
+    ("Fun (offen für alle)", 1),
     ("Junior Männer (2007/08/09/10)", 2),
     ("Männer (ab Jg. 2006)", 2),
-    ("Fun (offen für alle)", 2),
 ]
 
 # Wellen-Startzeiten je Renndatum. "prefix" wird gegen den Anfang des CSV-Spaltentitels geprueft.
@@ -71,7 +70,7 @@ RACE_DATE_WAVE_TIMES = [
 ]
 DEFAULT_WAVE_TIMES = ["18:30:00", "18:45:00", "19:05:00"]
 
-SLOT_SECONDS = 20
+SLOT_SECONDS = 30
 RESERVE_SLOTS_BETWEEN_CATEGORIES = 2
 FIXED_COLUMNS = {"Vorname", "Nachname", "Erhalten am", "Jahrgang", "Skiclub", "E-Mail", "Kategorie"}
 
@@ -180,22 +179,10 @@ def build_table_rows(buckets, wave_times, is_massenstart):
 
     table_rows = []
     bib = 1
-    time = wave_times[0] if wave_times else "18:30:00"
-
     for wave_idx, wave_buckets in enumerate(waves):
         if not wave_buckets:
             continue
-        wave_start_time = wave_times[wave_idx] if wave_idx < len(wave_times) else wave_times[-1]
-
-        # For Einzelstart: jump to wave start time if it's later than current time
-        if not is_massenstart:
-            current_h, current_m, current_s = (int(x) for x in time.split(":"))
-            wave_h, wave_m, wave_s = (int(x) for x in wave_start_time.split(":"))
-            current_secs = current_h * 3600 + current_m * 60 + current_s
-            wave_secs = wave_h * 3600 + wave_m * 60 + wave_s
-            if wave_secs > current_secs:
-                time = wave_start_time
-
+        time = wave_times[wave_idx] if wave_idx < len(wave_times) else wave_times[-1]
         for b in wave_buckets:
             for e in b["entrants"]:
                 table_rows.append([bib, time, e["nachname"], e["vorname"], e["jahrgang"], e["skiclub"], b["name"]])
