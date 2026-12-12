@@ -27,8 +27,8 @@ Kategorien starten in dieser festen Reihenfolge, gruppiert in drei "Wellen" (gem
 | Welle | Kategorien (in dieser Reihenfolge) | Start 10.12 / 21.1 / 18.2 | Start 25.3 |
 |---|---|---|---|
 | 1 | U10 Mädchen, U10 Knaben, U12 Mädchen, U12 Knaben | 18:30 | 18:00 |
-| 2 | U14 Mädchen, U14 Knaben, U16 Mädchen, U16 Knaben, Juniorinnen Frauen, Frauen, Fun | 18:45 | 18:15 |
-| 3 | Junior Männer, Männer | 19:05 | 18:35 |
+| 2 | U14 Mädchen, U14 Knaben, U16 Mädchen, U16 Knaben, Juniorinnen Frauen, Frauen | 18:45 | 18:15 |
+| 3 | Junior Männer, Männer, Fun | 19:05 | 18:35 |
 
 (Reihenfolge innerhalb einer Welle: Mädchen/Frauen vor Knaben/Männer je Alterskategorie, wie in historischen Startlisten 2025.)
 

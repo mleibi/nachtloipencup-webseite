@@ -21,9 +21,9 @@
     { name: "U16 Knaben (2011/12)", wave: 1 },
     { name: "Juniorinnen Frauen (2007/08/09/10)", wave: 1 },
     { name: "Frauen (ab Jg. 2006)", wave: 1 },
-    { name: "Fun (offen für alle)", wave: 1 },
     { name: "Junior Männer (2007/08/09/10)", wave: 2 },
-    { name: "Männer (ab Jg. 2006)", wave: 2 }
+    { name: "Männer (ab Jg. 2006)", wave: 2 },
+    { name: "Fun (offen für alle)", wave: 2 }
   ];
 
   // Wellen-Startzeiten je Renndatum (siehe Kategorien-Tabelle auf der Hauptseite).
