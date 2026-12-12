@@ -387,19 +387,35 @@
 
   injectStyle();
 
-  fetch(CSV_URL)
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.arrayBuffer();
-    })
-    .then(function (buffer) {
-      // ClubDesk liefert den CSV-Export als Windows-1252 (nicht UTF-8), daher explizit dekodieren.
-      var text = new TextDecoder("windows-1252").decode(buffer);
-      render(parseCsv(text));
-    })
-    .catch(function (err) {
-      var mount = document.getElementById(MOUNT_ID);
-      if (mount) mount.innerHTML = '<p class="nlc-sl-empty">Provisorische Startliste konnte nicht geladen werden.</p>';
-      console.error("Nachtloipencup Startliste:", err);
-    });
+  function loadStartliste() {
+    var mount = document.getElementById(MOUNT_ID);
+    if (!mount) {
+      // Mount element not found, retry in 100ms
+      setTimeout(loadStartliste, 100);
+      return;
+    }
+
+    fetch(CSV_URL)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.arrayBuffer();
+      })
+      .then(function (buffer) {
+        // ClubDesk liefert den CSV-Export als Windows-1252 (nicht UTF-8), daher explizit dekodieren.
+        var text = new TextDecoder("windows-1252").decode(buffer);
+        render(parseCsv(text));
+      })
+      .catch(function (err) {
+        var mount = document.getElementById(MOUNT_ID);
+        if (mount) mount.innerHTML = '<p class="nlc-sl-empty">Provisorische Startliste konnte nicht geladen werden.</p>';
+        console.error("Nachtloipencup Startliste:", err);
+      });
+  }
+
+  // Start loading, but wait for DOM to be ready if needed
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadStartliste);
+  } else {
+    loadStartliste();
+  }
 })();
