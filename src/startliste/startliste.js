@@ -321,10 +321,8 @@
       .filter(function (r) { return r.entrants.length > 0; });
 
     html += '<div class="nlc-sl-wrap"><h3>Provisorische Startlisten</h3>';
-    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung l\u00e4uft. ' +
-      'Startnummern und Startzeiten k\u00f6nnen sich bis jeweils Mittwoch 19.00 Uhr vor dem Rennen noch \u00e4ndern, ' +
-      'danach wird die Liste f\u00fcr dieses Rennen nicht mehr aktualisiert. ' +
-      'Die definitive Startnummer erh\u00e4ltst du an der Startnummernausgabe vor Ort.</p>';
+    html += '<p class="nlc-sl-disclaimer">⚠️ Diese Startliste ist <strong>provisorisch</strong>, solange die Anmeldung läuft. ' +
+      'Die definitive Startnummer erhältst du an der Startnummernausgabe vor Ort.</p>';
 
     html += '<label class="nlc-sl-race-label" for="nlc-sl-race-select">Rennen ausw\u00e4hlen: </label>';
     html += '<select id="nlc-sl-race-select" class="nlc-sl-race-select"><option value="all">Alle Rennen</option>';
