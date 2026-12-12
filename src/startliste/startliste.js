@@ -37,7 +37,7 @@
   ];
   var DEFAULT_WAVE_TIMES = ["18:30:00", "18:45:00", "19:05:00"];
 
-  var SLOT_SECONDS = 30;
+  var SLOT_SECONDS = 20;
   var RESERVE_SLOTS_BETWEEN_CATEGORIES = 2;
 
   // Einfrier-Zeitpunkt der Startliste: Mittwoch 19:00 Uhr vor dem Rennen (alle Rennen finden
@@ -253,11 +253,23 @@
 
     var bib = 1;
     var catCounter = 0;
-    waves.forEach(function (waveBuckets, waveIdx) {
-      if (waveBuckets.length === 0) return;
-      var time = waveIdx < waveTimes.length ? waveTimes[waveIdx] : waveTimes[waveTimes.length - 1];
+    var time = waveTimes[0] || "18:30:00";
 
-      waveBuckets.forEach(function (b, bIdx) {
+    for (var waveIdx = 0; waveIdx < waves.length; waveIdx++) {
+      var waveBuckets = waves[waveIdx];
+      if (waveBuckets.length === 0) continue;
+
+      var waveStartTime = waveIdx < waveTimes.length ? waveTimes[waveIdx] : waveTimes[waveTimes.length - 1];
+      var currentTime = time.split(":").map(Number);
+      var waveTime = waveStartTime.split(":").map(Number);
+      var currentSeconds = currentTime[0] * 3600 + currentTime[1] * 60 + currentTime[2];
+      var waveSeconds = waveTime[0] * 3600 + waveTime[1] * 60 + waveTime[2];
+
+      if (waveSeconds > currentSeconds) {
+        time = waveStartTime;
+      }
+
+      waveBuckets.forEach(function (b) {
         var catClass = "nlc-sl-cat-" + (catCounter % 2);
         b.entrants.forEach(function (e, eIdx) {
           var rowClass = catClass + (eIdx === 0 ? " nlc-sl-cat-start" : "");
@@ -267,7 +279,6 @@
           bib++;
           time = addSeconds(time, SLOT_SECONDS);
         });
-        catCounter++;
 
         for (var r = 0; r < RESERVE_SLOTS_BETWEEN_CATEGORIES; r++) {
           html += '<tr class="nlc-sl-reserve"><td>' + bib + "</td><td>" + time +
@@ -275,8 +286,9 @@
           bib++;
           time = addSeconds(time, SLOT_SECONDS);
         }
+        catCounter++;
       });
-    });
+    }
 
     html += "</tbody></table></div>";
     return html;

@@ -41,9 +41,10 @@ Kategorien starten in dieser festen Reihenfolge, gruppiert in drei "Wellen" (gem
 ## Einzelstart
 
 - Fortlaufende Startnummern für das **gesamte Rennen** (nicht pro Kategorie neu beginnend).
-- Innerhalb einer Kategorie startet jede Person **30 Sekunden** nach der vorherigen, beginnend bei der Wellen-Startzeit (bzw. bei der Startzeit, die sich aus der vorherigen Kategorie fortlaufend ergibt).
-- Zwischen zwei Kategorien **derselben Welle** werden **2 reservierte Leer-Startplätze** (= 1 Minute, je 2×30s) eingefügt, für kurzfristige Nachmeldungen. Diese Plätze erscheinen in der Liste ohne Namen.
-- Beim Wechsel zu einer **neuen Welle** springt die Uhrzeit direkt auf die nächste Wellen-Startzeit (keine zusätzlichen Leerplätze nötig, der Wellen-Abstand dient bereits als Puffer).
+- Innerhalb einer Kategorie startet jede Person **20 Sekunden** nach der vorherigen, beginnend bei der Wellen-Startzeit.
+- Zwischen zwei Kategorien werden **2 reservierte Leer-Startplätze** (= 40 Sekunden, je 2×20s) eingefügt, für kurzfristige Nachmeldungen. Diese Plätze erscheinen in der Liste ohne Namen.
+- Die Startzeit **fließt kontinuierlich** von einer Kategorie zur nächsten fort (keine Sprünge zu neuen Wellen-Startzeiten). Am Anfang jeder neuen Welle wird die Startzeit (falls nötig) auf die jeweilige Wellen-Startzeit gesetzt; danach läuft die Uhr linear weiter, unabhängig von den ursprünglichen Wellen-Startzeiten.
+- **Beispiel Ablauf:** Welle 1 (U10 M/K, U12 M/K) startet bei 18:30, Welle 2 (U14, U16, Frauen) sollte bei 18:45 starten. Wenn Welle 1 aber bereits 18:35 erreicht hat, startet Welle 2 trotzdem erst bei 18:45 (der Wellen-Abstand ist der Buffer). Falls Welle 1 länger dauert und 18:50 noch nicht zu Ende ist, wird Welle 2 ab 18:50 fortgesetzt (nicht vorverzogen).
 
 ## Reihenfolge innerhalb einer Kategorie
 
