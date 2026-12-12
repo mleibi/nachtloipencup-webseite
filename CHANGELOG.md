@@ -2,7 +2,7 @@
 
 Alle bedeutenden Änderungen an der Nachtloipencup-Webseite werden hier dokumentiert.
 
-## [Unreleased]
+## [2026-12-12]
 
 ### Changed
 - **Einzelstart Startliste**: Implementierung der kontinuierlichen Zeitvergabe (Streckenzeiten fliessen nahtlos über Wellen hinweg, keine Pausen zwischen Wellen)
